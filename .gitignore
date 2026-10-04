@@ -1,0 +1,29 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Data Exclusions
+# Keep processed splits and figures, ignore large uncleaned raw dumps
+data/raw/*.csv
+data/raw/*.json
+data/raw/*.parquet
+
+# Model Checkpoints & Large Artifacts
+models/*.pt
+models/*.bin
+models/*.onnx
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
