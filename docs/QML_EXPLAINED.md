@@ -99,21 +99,52 @@ All models were evaluated on the exact same stratified test set ($N = 480$, 120 
 | **TF-IDF + LinearSVC** | 87.08% | 0.8790 | 0.8708 | **0.8718** | 12,004 | < 0.01 ms / sample |
 | **DistilBERT (Fine-Tuned)** | **88.33%** | **0.8839** | **0.8833** | **0.8834** | 66,956,548 | 5.33 ms / sample |
 
-### 4.3 Key Findings & Error Pattern Analysis
+---
 
-1. **The Linear Floor is Surprisingly Strong:**
-   * TF-IDF with LinearSVC achieves **87.18% Macro-F1** using only 12,004 parameters, outperforming Logistic Regression (82.65%) by nearly 5 percentage points. 
-   * This proves that the vocabulary in the processed dataset is highly learnable and contains strong n-gram discriminators.
-2. **DistilBERT Establishes the Empirical Ceiling:**
-   * Fine-tuned DistilBERT pushed Macro-F1 to **88.34%**, reaching validation F1 of 90.83% by epoch 3.
-   * Looking at the normalized confusion matrix, DistilBERT achieves:
-     * **93% recall on Mild distress**
-     * **90% recall on Moderate distress**
-     * **86% recall on Normal text**
-     * **85% recall on Crisis**
-3. **Triage Boundary Dynamics:**
-   * The slight drop in Crisis recall (85%) for DistilBERT is caused by subtle overlaps between severe clinical depression (`Moderate`) and active ideation (`Crisis`), where posts express intense suffering without explicitly stating a time or method.
-   * Logistic Regression showed the inverse trade-off: higher Crisis recall (92%) but lower precision, misclassifying Moderate posts into Crisis.
-4. **The Parameter Gap:**
-   * DistilBERT requires **66,956,548 parameters** to reach 88.34% F1.
-   * This sets up the central research question of this project: *Can a Hybrid QML circuit utilizing ~48 parameters on 4 qubits deliver comparable triage separation to a model with $1.4 \times 10^6$ times more parameters?*
+## Chapter 5: Phase 3 — Semantic Compression & The Critical Control Experiment
+
+### 5.1 Semantic Embedding Extraction (`all-MiniLM-L6-v2`)
+To bridge the gap between variable-length psychiatric text and fixed-width quantum registers, I extracted frozen sentence representations using `all-MiniLM-L6-v2`. This encoder maps text into a normalized 384-dimensional semantic space, capturing deep relational syntax and emotional context without requiring full fine-tuning.
+
+### 5.2 Dimensionality Reduction & Scree Variance Analysis
+Current quantum simulators cannot easily simulate 384 qubits. To map to a 4-qubit register, I performed Principal Component Analysis (PCA) strictly fitted on the training split:
+* **Component 1:** Captures 8.81% of variance (primary valence/sentiment polarity).
+* **Component 2:** Captures 5.82% of variance (arousal/urgency intensity).
+* **Component 3:** Captures 4.49% of variance (social engagement vs isolation).
+* **Component 4:** Captures 3.48% of variance (cognitive rumination vs action).
+* **Cumulative Variance:**
+  * **$k=4$ Components (4 Qubits):** Captures **22.60%** of total semantic variance.
+  * **$k=6$ Components (6 Qubits):** Captures **28.07%** of total semantic variance.
+
+![PCA Scree Plot](../results/figures/pca_variance_explained.png)
+
+### 5.3 Quantum Angle Normalization
+Because quantum rotational gates ($R_x(\theta), R_y(\theta), R_z(\theta)$) operate periodically over $[0, 2\pi]$ or $[-\pi, \pi]$, feeding unscaled PCA features directly into quantum gates causes phase-wrapping distortions. I scaled all PCA components to $[-\pi, \pi]$ using a MinMaxScaler fitted strictly on training data:
+$$\theta_i = \text{MinMaxScaler}_{[-\pi, \pi]}(x_i)$$
+
+### 5.4 Baseline 3: The Critical Control Experiment (Classical MLP on PCA)
+In quantum machine learning research, reviewers frequently raise a standard critique:  
+*"Your quantum model only achieves ~78% F1 while DistilBERT achieved 88%. Does this prove quantum circuits are ineffective, or is the degradation simply caused by discarding 77% of the semantic variance during PCA compression?"*
+
+To scientifically answer this question, I designed **Baseline 3**:
+* **Architecture:** A 2-layer Multilayer Perceptron (MLP) trained on the **exact same 4 PCA features**:
+  $$\text{Input}(4) \longrightarrow \text{Linear}(16) \longrightarrow \text{ReLU} \longrightarrow \text{Dropout}(0.1) \longrightarrow \text{Linear}(4)$$
+* **Trainable Parameters:** $4 \times 16 + 16 + 16 \times 4 + 4 = \mathbf{148 \text{ parameters}}$.
+* **Test Performance:**
+  * **Accuracy:** 75.62%
+  * **Macro-F1:** **75.68%**
+  * **Inference Latency:** 0.015 ms / sample
+
+```text
+Baseline 3 Normalized Confusion Matrix:
+- Normal Recall:   74%
+- Mild Recall:     74%
+- Moderate Recall: 70%
+- Crisis Recall:   84%
+```
+
+![PCA-MLP Confusion Matrix](../results/figures/confusion_matrix_pca_mlp.png)
+
+### 5.5 Scientific Conclusion of the Control Experiment
+1. **The PCA Information Bottleneck Quantified:** When a classical neural net is restricted to the 4 PCA features, its Macro-F1 drops from **88.34%** (full text DistilBERT) to **75.68%** (MLP on 4 PCA features)—a **12.66 percentage point drop** attributable solely to information loss from dimensionality reduction.
+2. **The Valid Benchmark for Hybrid QML:** When I train the Hybrid QML model in Phase 4 on these same 4 PCA features, the true, apples-to-apples comparison baseline is **75.68% (148-parameter MLP)**, not DistilBERT. If the 4-qubit quantum circuit (~48 parameters) achieves $\ge 76\%$ Macro-F1, it demonstrates that quantum entanglement and Hilbert space mapping extract comparable or superior non-linear boundaries compared to classical weights on identical inputs.

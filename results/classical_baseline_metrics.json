@@ -127,5 +127,48 @@
         "trainable_parameters": 66956548,
         "train_time_sec": 186.76,
         "inference_latency_ms": 5.335
+    },
+    "classical_mlp_pca4": {
+        "accuracy": 0.7562,
+        "macro_precision": 0.7639,
+        "macro_recall": 0.7563,
+        "macro_f1": 0.7568,
+        "per_class_f1": [
+            0.7607,
+            0.7946,
+            0.7179,
+            0.7537
+        ],
+        "confusion_matrix": [
+            [
+                89,
+                11,
+                11,
+                9
+            ],
+            [
+                13,
+                89,
+                7,
+                11
+            ],
+            [
+                7,
+                2,
+                84,
+                27
+            ],
+            [
+                5,
+                2,
+                12,
+                101
+            ]
+        ],
+        "model_name": "Classical MLP (4 PCA Features)",
+        "parameters": 148,
+        "trainable_parameters": 148,
+        "train_time_sec": 4.39,
+        "inference_latency_ms": 0.0158
     }
 }
