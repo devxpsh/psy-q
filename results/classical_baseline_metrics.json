@@ -1,0 +1,131 @@
+{
+    "tfidf_logistic_regression": {
+        "accuracy": 0.825,
+        "macro_precision": 0.853,
+        "macro_recall": 0.825,
+        "macro_f1": 0.8265,
+        "per_class_f1": [
+            0.8321,
+            0.8436,
+            0.8302,
+            0.8
+        ],
+        "confusion_matrix": [
+            [
+                109,
+                1,
+                0,
+                10
+            ],
+            [
+                17,
+                89,
+                1,
+                13
+            ],
+            [
+                9,
+                1,
+                88,
+                22
+            ],
+            [
+                7,
+                0,
+                3,
+                110
+            ]
+        ],
+        "model_name": "TF-IDF + Logistic Regression",
+        "parameters": 12004,
+        "trainable_parameters": 12004,
+        "train_time_sec": 0.04,
+        "inference_latency_ms": 0.0
+    },
+    "tfidf_linearsvc": {
+        "accuracy": 0.8708,
+        "macro_precision": 0.879,
+        "macro_recall": 0.8708,
+        "macro_f1": 0.8718,
+        "per_class_f1": [
+            0.8706,
+            0.8879,
+            0.8908,
+            0.8379
+        ],
+        "confusion_matrix": [
+            [
+                111,
+                2,
+                0,
+                7
+            ],
+            [
+                11,
+                99,
+                1,
+                9
+            ],
+            [
+                6,
+                1,
+                102,
+                11
+            ],
+            [
+                7,
+                1,
+                6,
+                106
+            ]
+        ],
+        "model_name": "TF-IDF + LinearSVC",
+        "parameters": 12004,
+        "trainable_parameters": 12004,
+        "train_time_sec": 0.01,
+        "inference_latency_ms": 0.0
+    },
+    "distilbert_base": {
+        "accuracy": 0.8833,
+        "macro_precision": 0.8839,
+        "macro_recall": 0.8833,
+        "macro_f1": 0.8834,
+        "per_class_f1": [
+            0.8841,
+            0.9136,
+            0.8963,
+            0.8395
+        ],
+        "confusion_matrix": [
+            [
+                103,
+                6,
+                2,
+                9
+            ],
+            [
+                3,
+                111,
+                1,
+                5
+            ],
+            [
+                3,
+                2,
+                108,
+                7
+            ],
+            [
+                4,
+                4,
+                10,
+                102
+            ]
+        ],
+        "model_name": "DistilBERT (Fine-Tuned)",
+        "parameters": 66956548,
+        "trainable_parameters": 66956548,
+        "train_time_sec": 186.76,
+        "inference_latency_ms": 5.335
+    }
+}

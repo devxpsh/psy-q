@@ -11,7 +11,7 @@ A research-grounded, hybrid Quantum-Classical Machine Learning (QML) benchmark c
 
 ## 🔬 Core Hypothesis & Architecture
 
-While modern classical transformers (e.g. DistilBERT with 66M parameters) achieve strong empirical classification, they require immense parameter counts. This project explores whether a shallow **Variational Quantum Circuit (VQC)** utilizing **4–6 qubits and ~48 parameters** can achieve competitive classification on compressed semantic representations by leveraging non-linear feature maps in a $2^N$-dimensional Hilbert space.
+While modern classical transformers (such as DistilBERT with 66M parameters) achieve strong empirical classification, they require immense parameter counts. In this project, I explore whether a shallow **Variational Quantum Circuit (VQC)** utilizing **4–6 qubits and ~48 parameters** can achieve competitive classification on compressed semantic representations by leveraging non-linear feature maps in a $2^N$-dimensional Hilbert space.
 
 ```mermaid
 flowchart LR
@@ -48,6 +48,21 @@ flowchart LR
 
 ---
 
+## 📈 Empirical Classical Baselines (Phase 2 Benchmarks)
+
+Before training the quantum variational circuits, I established the empirical lower and upper bounds using classical NLP architectures on the held-out test split ($N = 480$):
+
+| Model Architecture | Accuracy | Macro-Precision | Macro-Recall | Macro-F1 | Parameters | Inference Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TF-IDF + Logistic Regression** | 82.50% | 0.8530 | 0.8250 | **0.8265** | 12,004 | < 0.01 ms / sample |
+| **TF-IDF + LinearSVC** | 87.08% | 0.8790 | 0.8708 | **0.8718** | 12,004 | < 0.01 ms / sample |
+| **DistilBERT (Fine-Tuned)** | **88.33%** | **0.8839** | **0.8833** | **0.8834** | 66,956,548 | 5.33 ms / sample |
+
+### Normalized Confusion Matrices (Linear vs Deep Transformer)
+![Classical Confusion Matrices](results/figures/confusion_matrix_classical.png)
+
+---
+
 ## 🛠️ Project Structure
 
 ```text
@@ -57,15 +72,19 @@ psy-q/
 │   └── processed/                # Cleaned, labeled CSVs and stratified splits
 ├── docs/
 │   ├── project_plan.md           # Master project implementation roadmap
-│   └── QML_EXPLAINED.md          # Step-by-step beginner guide & decision log
+│   └── QML_EXPLAINED.md          # Technical research guide & decision log (Author POV)
+├── models/
+│   └── distilbert_best.pt        # Fine-tuned Transformer checkpoint (ignored in git)
+├── results/
+│   ├── classical_baseline_metrics.json  # Logged metrics for all baselines
+│   └── figures/                  # Publication figures (distribution, confusion matrices)
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                 # Hyperparameters, random seed (42), paths
 │   ├── fetch_data.py             # Autonomous corpus downloader
 │   ├── data_anchors.py           # Clinical anchor generator
-│   └── data_prep.py              # Cleaning, 4-tier labeling, balancing & stratification
-├── results/
-│   └── figures/                  # Publication figures (class distribution, etc.)
+│   ├── data_prep.py              # Cleaning, 4-tier labeling, balancing & stratification
+│   └── classical_baselines.py    # TF-IDF (LR, LinearSVC) and DistilBERT fine-tuning
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -84,7 +103,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Fetch and Prepare Dataset
+### 2. Fetch and Prepare Dataset (Phase 1)
 ```bash
 # Downloads authentic corpora from Reddit Suicide Detection & emotion benchmarks
 python -m src.fetch_data
@@ -93,8 +112,14 @@ python -m src.fetch_data
 python -m src.data_prep
 ```
 
+### 3. Run Classical Baselines (Phase 2)
+```bash
+# Trains TF-IDF + Logistic Regression, LinearSVC, and fine-tunes DistilBERT
+python -m src.classical_baselines
+```
+
 ---
 
 ## 📚 Documentation & Conceptual Guide
-For an in-depth, plain-English breakdown of all quantum computing concepts (qubits, Hilbert spaces, angle embedding, entangling gates, barren plateaus, and why each architectural decision was made), refer to:
+For an in-depth breakdown of all quantum computing concepts (qubits, Hilbert spaces, angle embedding, entangling gates, barren plateaus, and why each architectural decision was made from my perspective), refer to:
 👉 **[docs/QML_EXPLAINED.md](docs/QML_EXPLAINED.md)**

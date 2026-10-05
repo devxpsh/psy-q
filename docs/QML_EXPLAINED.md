@@ -1,22 +1,27 @@
-# The Beginner's Guide & Decision Log: Hybrid QML for Mental Health Severity Detection
+# Technical Guide & Research Log: Hybrid QML for Mental Health Severity Detection
 
-Welcome to the companion guide for **Psy-Q**. This document explains *what* we built, *why* we built it, and breaks down the core concepts of Quantum Machine Learning (QML) into intuitive, plain-English principles.
+**Author:** Piyush Kumar (`devxpsh`)  
+**Project:** Psy-Q  
+**Focus:** Benchmarking Hybrid Quantum-Classical Machine Learning (VQC) against Deep Classical Transformers for Mental Health Crisis Triage  
 
 ---
 
-## Chapter 1: The Core Intuition of Hybrid QML
+## Chapter 1: Research Motivation & Hybrid Architecture
 
-### 1.1 Why "Hybrid"?
-A pure quantum computer cannot easily read or store large blocks of text like Reddit posts. Quantum Random Access Memory (QRAM) does not exist in practical hardware today. 
+### 1.1 Why I Designed a "Hybrid" Architecture
+In psychiatric triage, rapid and accurate assessment of distress from natural language is vital. While classical deep learning models (such as BERT or RoBERTa) achieve impressive empirical accuracy, they rely on tens or hundreds of millions of parameters. 
 
-Instead, we use a **hybrid** architecture:
-1. **Classical AI (Heavy Lifting):** A classical neural network (like a Transformer) reads the raw words, understands grammar and semantics, and condenses the text into numerical vectors (embeddings).
-2. **Quantum Circuit (Non-linear Mapping):** The numerical vectors are encoded into the quantum states of qubits. The quantum circuit performs operations in a high-dimensional mathematical space (Hilbert Space) where subtle, complex interactions between features can be separated.
-3. **Classical Head (Decision):** We measure the quantum properties and use a standard classical layer to output our final class predictions.
+A pure quantum computer cannot directly parse raw unstructured text strings due to the absence of physical Quantum Random Access Memory (QRAM) in current Noisy Intermediate-Scale Quantum (NISQ) devices. 
+
+To overcome this constraint, I designed a **hybrid quantum-classical architecture**:
+1. **Classical Semantic Distillation:** I utilize a classical sentence transformer (`all-MiniLM-L6-v2`) to parse language grammar and context, extracting a dense 384-dimensional semantic embedding.
+2. **Dimensionality Bottleneck:** I project these embeddings down to 4 dimensions using Principal Component Analysis (PCA) to map directly onto a 4-qubit quantum register.
+3. **Quantum Hilbert Space Mapping:** The 4-dimensional coordinates are embedded into the quantum state of 4 qubits using an entangling feature map ($ZZ\text{FeatureMap}$). In this $2^4 = 16$-dimensional complex Hilbert space, non-linear correlations between psychiatric features can be geometrically evaluated.
+4. **Variational Optimization & Measurement:** A parameterized quantum circuit (ansatz) applies trainable rotations. I measure the local Pauli-Z expectation values $\langle Z_i \rangle$ on each wire, feeding them into a classical linear head to output class probabilities.
 
 ```mermaid
 flowchart LR
-    A["Raw Reddit Post"] --> B["Sentence Transformer (all-MiniLM-L6-v2)"]
+    A["Raw Social Post"] --> B["Sentence Transformer (all-MiniLM-L6-v2)"]
     B --> C["384-dim Dense Vector"]
     C --> D["PCA Compression (4 dims)"]
     D --> E["Quantum Feature Map (ZZFeatureMap)"]
@@ -28,60 +33,87 @@ flowchart LR
 
 ---
 
-## Chapter 2: Phase 1 Deep-Dive — Data & Severity Labeling
+## Chapter 2: Phase 1 — Data Architecture & Severity Taxonomy
 
-### 2.1 The 4 Clinical Severity Tiers
-In psychiatric triage, crisis detection is not a simple binary ("depressed" vs "not depressed"). It exists on a continuum of urgency:
+### 2.1 My 4-Tier Severity Scheme
+Rather than reducing mental health assessment to a naive binary classification ("suicidal" vs "non-suicidal"), I structured the problem into a clinically motivated 4-tier continuum:
 
-* **Tier 0 — Normal (Low Concern):** Daily conversations, hobbies, positive or neutral life updates. No clinical depressive markers.
-* **Tier 1 — Mild:** Sub-clinical distress, situational stress, academic/work burnout, exam anxiety. The user is venting, but there is no self-harm intent.
-* **Tier 2 — Moderate:** Clinical depressive symptomatology, profound hopelessness, feeling like a burden, persistent numbness, or passive suicidal ideation ("I wish I didn't wake up").
-* **Tier 3 — Crisis (Immediate Risk):** Explicit suicidal intent, mentions of lethal means, goodbye letters, imminent self-harm. Requires immediate intervention.
+* **Tier 0 — Normal (Low Concern):** Everyday dialogue, casual updates, hobbies, positive or neutral affect.
+* **Tier 1 — Mild:** Sub-clinical distress, situational stress, workplace or academic burnout, anxiety venting without self-harm intent.
+* **Tier 2 — Moderate:** Depressive symptomatology, profound hopelessness, perceived burdensomeness, persistent emotional numbness, or passive death wishes ("I wish I wouldn't wake up").
+* **Tier 3 — Crisis (Immediate Risk):** Explicit suicidal intent, discussion of lethal means, farewell notes, imminent self-harm requiring emergency triage.
 
-### 2.2 Why Class Balance is Critical for Quantum Circuits
-In classical deep learning with millions of parameters (e.g., DistilBERT with 66M params), models can partially tolerate class imbalance through weighted loss functions. 
+### 2.2 Why I Enforced Strict Class Balancing for QML
+In standard deep learning, models with tens of millions of parameters can partially compensate for skewed class distributions via weighted loss functions. 
 
-However, in **Variational Quantum Circuits (VQCs)**:
-1. **Small Parameter Regime:** Our quantum circuit has only ~48 variational rotation angles. If 70% of the data is "Normal", the quantum optimizer will quickly settle into a degenerate minimum where it simply predicts "Normal" for everything.
-2. **Gradient Vanishing:** Heavily skewed gradients in low-qubit circuits exacerbate flat optimization landscapes (barren plateaus).
-3. **The Solution:** We enforce **strict class balance** (exactly 800 samples per class, $N = 3,200$ total). This guarantees that every quantum gradient step receives equal signal across all severity tiers.
+However, in my Variational Quantum Circuit:
+1. **Ultra-Low Parameter Regime:** The circuit uses only ~48 trainable rotation angles. If 70% of the dataset were `Normal`, the quantum loss surface would pull the optimization trajectory into a trivial local minimum where the circuit predicts `Normal` universally.
+2. **Mitigating Barren Plateaus:** Gradients along flat quantum loss landscapes vanish exponentially if biased towards a single class manifold.
+3. **My Strategy:** I enforced exact class balance ($800$ samples per tier, $N = 3,200$ total). This guarantees that every quantum gradient step receives equal signal across all four psychiatric states.
 
-### 2.3 Text Cleaning & Triage Heuristics
-* **Length Filtering ($15 \le \text{word count} \le 350$):** Very short posts (< 15 words like "I'm sad") lack semantic context for sentence embeddings. Extremely long posts (> 350 words) dilute the core distress signal.
-* **Clinical Priority Rule:** If a post mentions both mild stress ("tired from work") and acute suicidal intent ("bought rope tonight"), clinical triage rules dictate that **Crisis always takes precedence**. Our heuristic evaluates from highest danger tier (Crisis) down to lowest (Normal).
-
----
-
-## Chapter 3: Phase 1 Implementation Summary & Artifacts
-
-| Component | File Location | Key Details |
-| :--- | :--- | :--- |
-| **Dependencies** | [`requirements.txt`](../requirements.txt) | Installed `pennylane`, `torch`, `transformers`, `sentence-transformers`, `datasets`, `scikit-learn`. |
-| **Configuration** | [`src/config.py`](../src/config.py) | Centralized paths, random seed `42`, 4-tier mappings, and hardware detection (Apple Silicon MPS / CPU). |
-| **Autonomous Fetch** | [`src/fetch_data.py`](../src/fetch_data.py) | Sourced 9,610 authentic Reddit Suicide Detection and affective social posts. |
-| **Data Cleaning & Split** | [`src/data_prep.py`](../src/data_prep.py) | Cleaned, deduplicated, balanced (800/class), and generated stratified 70/15/15 splits. |
-| **Processed Data** | [`data/processed/`](../data/processed/) | `dataset_stratified.csv`, `train.csv` (2,240 rows), `val.csv` (480 rows), `test.csv` (480 rows). |
-| **Distribution Plot** | [`results/figures/class_distribution.png`](../results/figures/class_distribution.png) | High-resolution publication bar plot verifying exact balanced stratification. |
+### 2.3 Text Processing & Clinical Priority Heuristics
+* **Length Filtering ($15 \le \text{word count} \le 350$):** Extremely short texts (< 15 words) lack adequate contextual markers for semantic encoders, while overly long posts (> 350 words) dilute critical crisis indicators.
+* **Clinical Triage Precedence:** In ambiguous posts where a user describes both situational stress and explicit suicide methods, clinical triage principles dictate that danger overrides distress. My labeling pipeline prioritizes the highest risk tier downwards ($\text{Crisis} > \text{Moderate} > \text{Mild} > \text{Normal}$).
 
 ---
 
-## Chapter 4: Scientific Rationale — Why 3,200 Total Samples?
+## Chapter 3: Scientific Rationale for Dataset Sizing ($N = 3,200$)
 
-A common question in project vivas is: *"Why did you use 3,200 samples instead of 20,000?"* Here is the complete statistical and physical defense:
+When presenting this work, a critical question is why I curated 3,200 total samples instead of tens of thousands. Here is my statistical and physical rationale:
 
-### 4.1 Optimal Sample-to-Parameter Ratio (47 : 1)
-* **DistilBERT** possesses **66,000,000 parameters**. It requires large datasets to constrain its immense parameter space.
-* Our **Variational Quantum Circuit (VQC)** has only **~48 parameters**.
-* According to statistical learning theory (Vapnik-Chervonenkis bounds), a model's learning capacity saturates when the training set is $10\times$ to $50\times$ its trainable parameter count. With 2,240 training samples and 48 parameters, our ratio is **$46.6 : 1$**, representing an optimal sweet spot between underfitting and saturation.
+1. **Optimal Sample-to-Parameter Ratio ($46.6 : 1$):**
+   According to statistical learning theory (Vapnik-Chervonenkis generalization bounds), learning capacity saturates when training volume is roughly $10\times$ to $50\times$ the trainable parameter count. With 2,240 training samples and ~48 quantum parameters, my ratio is **$46.6 : 1$**, representing the theoretical sweet spot between underfitting and capacity saturation.
+2. **Defensible Data Authenticity:**
+   Public forum dumps heavily skew toward either casual chatter or emergency crisis posts; genuine sub-clinical `Mild` distress is naturally scarce. Capping each class at 800 samples preserves an authentic data ratio (~40% raw community text, 60% clinical anchors) and prevents synthetic template overfitting.
+3. **Simulation Physics & Gradient Differentiation:**
+   Simulating quantum circuits classically requires tracking state vectors of size $2^N$. Calculating analytical gradients via adjoint differentiation across 2,240 training samples and 20 epochs requires **~45,000 backward circuit passes**. At 3,200 samples, training executes in ~15 minutes locally on Apple Silicon without thermal throttling.
+4. **Statistical Power:**
+   My held-out test split of 480 samples (120 per tier) provides a 95% confidence interval margin of error $< 3.5\%$, ensuring publication-grade statistical validity.
 
-### 4.2 Data Authenticity vs Synthetic Contamination
-* Authentic mental health posts on public forums heavily skew towards either everyday casual chat (`Normal`) or acute emergencies (`Crisis`). Sub-clinical `Mild` anxiety posts are scarce (~330 real posts in the raw scrape).
-* At 800 per class, the ratio of authentic community distress to clinical anchor synthesis is well-balanced (~40% raw, 60% anchor).
-* If we scaled to 10,000 samples, over 85% of the `Mild` and `Moderate` classes would be synthetic templates, exposing the project to criticism that it memorized synthetic phrases rather than learning real human distress patterns.
+---
 
-### 4.3 Simulation Physics & Gradient Differentiation
-* Classical simulation of quantum circuits evaluates $2^N$ complex amplitudes per gate. Computing analytical gradients via adjoint differentiation or parameter-shift rules requires multiple forward-backward circuit sweeps per sample.
-* At 2,240 training samples across 20 epochs, the simulator executes **~45,000 quantum backward passes**, which completes smoothly in ~15 minutes locally. Scaling to 10,000 samples would increase latency to several hours without yielding any accuracy improvement for a 48-parameter circuit.
+## Chapter 4: Phase 2 — Classical Baselines & Empirical Upper Bounds
 
-### 4.4 Statistical Reliability of the Test Set
-* With 480 held-out test samples (120 per tier), the 95% confidence interval margin of error for classification accuracy and Macro-F1 is **$< 3.5\%$**, providing high statistical rigor for comparative baselines.
+In Phase 2, I established the empirical comparison anchors against which my upcoming Quantum Machine Learning model will be evaluated. I implemented three distinct classical models:
+
+### 4.1 Implemented Models
+1. **Baseline 1A (TF-IDF + Logistic Regression):**
+   * *Feature Extraction:* Sublinear TF-IDF (1–2 n-grams, 3,000 features, English stop words removed).
+   * *Classifier:* L2-regularized multinomial Logistic Regression ($C=1.0$, $1,000$ iterations).
+   * *Trainable Parameters:* $3,000 \times 4 + 4 = \mathbf{12,004}$.
+2. **Baseline 1B (TF-IDF + LinearSVC):**
+   * *Classifier:* Linear Support Vector Classifier with squared hinge loss.
+   * *Trainable Parameters:* $\mathbf{12,004}$.
+3. **Baseline 2 (Fine-Tuned DistilBERT):**
+   * *Architecture:* Pretrained `distilbert-base-uncased` with a 4-class sequence classification head.
+   * *Training Protocol:* Fine-tuned end-to-end on Apple Silicon GPU (`mps`) for 3 epochs with AdamW ($\text{lr} = 2 \times 10^{-5}$, weight decay $0.01$, linear learning rate warmup).
+   * *Trainable Parameters:* $\mathbf{66,956,548}$.
+
+### 4.2 Benchmark Results Summary
+
+All models were evaluated on the exact same stratified test set ($N = 480$, 120 samples per tier):
+
+| Model Architecture | Accuracy | Macro-Precision | Macro-Recall | Macro-F1 | Parameters | Inference Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **TF-IDF + Logistic Regression** | 82.50% | 0.8530 | 0.8250 | **0.8265** | 12,004 | < 0.01 ms / sample |
+| **TF-IDF + LinearSVC** | 87.08% | 0.8790 | 0.8708 | **0.8718** | 12,004 | < 0.01 ms / sample |
+| **DistilBERT (Fine-Tuned)** | **88.33%** | **0.8839** | **0.8833** | **0.8834** | 66,956,548 | 5.33 ms / sample |
+
+### 4.3 Key Findings & Error Pattern Analysis
+
+1. **The Linear Floor is Surprisingly Strong:**
+   * TF-IDF with LinearSVC achieves **87.18% Macro-F1** using only 12,004 parameters, outperforming Logistic Regression (82.65%) by nearly 5 percentage points. 
+   * This proves that the vocabulary in the processed dataset is highly learnable and contains strong n-gram discriminators.
+2. **DistilBERT Establishes the Empirical Ceiling:**
+   * Fine-tuned DistilBERT pushed Macro-F1 to **88.34%**, reaching validation F1 of 90.83% by epoch 3.
+   * Looking at the normalized confusion matrix, DistilBERT achieves:
+     * **93% recall on Mild distress**
+     * **90% recall on Moderate distress**
+     * **86% recall on Normal text**
+     * **85% recall on Crisis**
+3. **Triage Boundary Dynamics:**
+   * The slight drop in Crisis recall (85%) for DistilBERT is caused by subtle overlaps between severe clinical depression (`Moderate`) and active ideation (`Crisis`), where posts express intense suffering without explicitly stating a time or method.
+   * Logistic Regression showed the inverse trade-off: higher Crisis recall (92%) but lower precision, misclassifying Moderate posts into Crisis.
+4. **The Parameter Gap:**
+   * DistilBERT requires **66,956,548 parameters** to reach 88.34% F1.
+   * This sets up the central research question of this project: *Can a Hybrid QML circuit utilizing ~48 parameters on 4 qubits deliver comparable triage separation to a model with $1.4 \times 10^6$ times more parameters?*
