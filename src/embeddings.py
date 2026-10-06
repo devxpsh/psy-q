@@ -184,11 +184,17 @@ def compress_and_scale_features(X_train_384, X_val_384, X_test_384, y_train, y_v
     joblib.dump(pca, pca_model_path)
     logger.info(f"Fitted PCA ({k} dims) model saved to: {pca_model_path}")
     
-    # Scale to [-pi, pi] for angle embedding in quantum circuits
-    scaler = MinMaxScaler(feature_range=(-np.pi, np.pi))
+    # Scale to [0, pi] for angle embedding in quantum circuits (Step 3.4 of roadmap)
+    scaler = MinMaxScaler(feature_range=(0.0, np.pi))
     X_train_scaled = scaler.fit_transform(X_train_pca)
     X_val_scaled = scaler.transform(X_val_pca)
     X_test_scaled = scaler.transform(X_test_pca)
+    
+    # Also save symmetric [-pi, pi] scaler for reference/ablation
+    scaler_sym = MinMaxScaler(feature_range=(-np.pi, np.pi))
+    X_train_scaled_sym = scaler_sym.fit_transform(X_train_pca)
+    X_val_scaled_sym = scaler_sym.transform(X_val_pca)
+    X_test_scaled_sym = scaler_sym.transform(X_test_pca)
     
     scaler_path = MODELS_DIR / f"minmax_scaler_{k}.joblib"
     joblib.dump(scaler, scaler_path)
@@ -199,15 +205,18 @@ def compress_and_scale_features(X_train_384, X_val_384, X_test_384, y_train, y_v
         save_path,
         X_train=X_train_pca,
         X_train_scaled=X_train_scaled,
+        X_train_scaled_sym=X_train_scaled_sym,
         y_train=y_train,
         X_val=X_val_pca,
         X_val_scaled=X_val_scaled,
+        X_val_scaled_sym=X_val_scaled_sym,
         y_val=y_val,
         X_test=X_test_pca,
         X_test_scaled=X_test_scaled,
+        X_test_scaled_sym=X_test_scaled_sym,
         y_test=y_test
     )
-    logger.info(f"Compressed {k}-dim features (raw and scaled) saved to: {save_path}")
+    logger.info(f"Compressed {k}-dim features (raw, [0, pi], and [-pi, pi]) saved to: {save_path}")
     
     return X_train_pca, X_train_scaled
 

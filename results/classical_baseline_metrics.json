@@ -168,7 +168,7 @@
         "model_name": "Classical MLP (4 PCA Features)",
         "parameters": 148,
         "trainable_parameters": 148,
-        "train_time_sec": 4.39,
-        "inference_latency_ms": 0.0158
+        "train_time_sec": 3.95,
+        "inference_latency_ms": 0.0202
     }
 }
