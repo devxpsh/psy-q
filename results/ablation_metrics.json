@@ -1,0 +1,202 @@
+{
+    "pure_vqc_zz_l3_4q": {
+        "accuracy": 0.7104,
+        "macro_precision": 0.7125,
+        "macro_recall": 0.7104,
+        "macro_f1": 0.7109,
+        "per_class_f1": [
+            0.7395,
+            0.7342,
+            0.6953,
+            0.6746
+        ],
+        "confusion_matrix": [
+            [
+                88,
+                8,
+                11,
+                13
+            ],
+            [
+                16,
+                87,
+                8,
+                9
+            ],
+            [
+                7,
+                7,
+                81,
+                25
+            ],
+            [
+                7,
+                15,
+                13,
+                85
+            ]
+        ],
+        "inference_latency_ms": 0.0863,
+        "parameters": 80
+    },
+    "pure_vqc_z_l3_4q": {
+        "accuracy": 0.7375,
+        "macro_precision": 0.7429,
+        "macro_recall": 0.7375,
+        "macro_f1": 0.7385,
+        "per_class_f1": [
+            0.7448,
+            0.8018,
+            0.6894,
+            0.7181
+        ],
+        "confusion_matrix": [
+            [
+                89,
+                10,
+                12,
+                9
+            ],
+            [
+                15,
+                91,
+                6,
+                8
+            ],
+            [
+                7,
+                3,
+                81,
+                29
+            ],
+            [
+                8,
+                3,
+                16,
+                93
+            ]
+        ],
+        "inference_latency_ms": 0.0757,
+        "parameters": 80
+    },
+    "pure_vqc_zz_l3_6q": {
+        "accuracy": 0.7125,
+        "macro_precision": 0.7153,
+        "macro_recall": 0.7125,
+        "macro_f1": 0.7134,
+        "per_class_f1": [
+            0.6975,
+            0.7792,
+            0.6967,
+            0.6802
+        ],
+        "confusion_matrix": [
+            [
+                83,
+                14,
+                14,
+                9
+            ],
+            [
+                14,
+                90,
+                8,
+                8
+            ],
+            [
+                6,
+                3,
+                85,
+                26
+            ],
+            [
+                15,
+                4,
+                17,
+                84
+            ]
+        ],
+        "inference_latency_ms": 0.157,
+        "parameters": 142
+    },
+    "pure_vqc_zz_l1_4q": {
+        "accuracy": 0.7292,
+        "macro_precision": 0.7396,
+        "macro_recall": 0.7292,
+        "macro_f1": 0.7296,
+        "per_class_f1": [
+            0.7232,
+            0.7706,
+            0.7074,
+            0.7174
+        ],
+        "confusion_matrix": [
+            [
+                81,
+                16,
+                9,
+                14
+            ],
+            [
+                9,
+                89,
+                9,
+                13
+            ],
+            [
+                7,
+                2,
+                81,
+                30
+            ],
+            [
+                7,
+                4,
+                10,
+                99
+            ]
+        ],
+        "inference_latency_ms": 0.0482,
+        "parameters": 56
+    },
+    "pure_vqc_zz_l2_4q": {
+        "accuracy": 0.7354,
+        "macro_precision": 0.7367,
+        "macro_recall": 0.7354,
+        "macro_f1": 0.7356,
+        "per_class_f1": [
+            0.7511,
+            0.7468,
+            0.7137,
+            0.7309
+        ],
+        "confusion_matrix": [
+            [
+                89,
+                11,
+                12,
+                8
+            ],
+            [
+                13,
+                87,
+                12,
+                8
+            ],
+            [
+                8,
+                4,
+                86,
+                22
+            ],
+            [
+                7,
+                11,
+                11,
+                91
+            ]
+        ],
+        "inference_latency_ms": 0.0683,
+        "parameters": 68
+    }
+}

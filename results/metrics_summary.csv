@@ -1,0 +1,11 @@
+Category,Model,Accuracy,Macro-Precision,Macro-Recall,Macro-F1,Parameters,Latency_ms
+Classical NLP,TF-IDF + Logistic Regression,0.825,0.853,0.825,0.8265,12004,0.0
+Classical NLP,TF-IDF + LinearSVC,0.8708,0.879,0.8708,0.8718,12004,0.0
+Classical Deep Learning,DistilBERT (Fine-Tuned),0.8833,0.8839,0.8833,0.8834,66956548,5.335
+Classical Control Baseline,Classical MLP (4 PCA Features),0.7562,0.7639,0.7563,0.7568,148,0.0202
+Quantum Machine Learning,"Pure Quantum VQC (4 Qubits, ZZ, L=3)",0.7104,0.7125,0.7104,0.7109,80,0.0885
+Quantum Machine Learning,"Hybrid Residual HQNN (4 Qubits, ZZ, L=3)",0.7417,0.7518,0.7417,0.7422,344,0.0888
+Quantum Ablation,Pure VQC (ZFeatureMap Separable),0.7375,0.7429,0.7375,0.7385,80,0.0757
+Quantum Ablation,"Pure VQC (6 Qubits, 28% Variance)",0.7125,0.7153,0.7125,0.7134,142,0.157
+Quantum Ablation,Pure VQC (L=1 Layer),0.7292,0.7396,0.7292,0.7296,56,0.0482
+Quantum Ablation,Pure VQC (L=2 Layers),0.7354,0.7367,0.7354,0.7356,68,0.0683
