@@ -102,6 +102,7 @@ psy-q/
 │   └── processed/                # Stratified CSVs, 384-dim embeddings & PCA npz arrays
 ├── docs/
 │   ├── project_plan.md           # Master project implementation roadmap
+│   ├── COMPREHENSIVE_GUIDE.md    # End-to-end beginner-to-expert guide (10 chapters)
 │   └── QML_EXPLAINED.md          # Technical research guide & decision log (Team POV)
 ├── models/
 │   ├── distilbert_best.pt        # Fine-tuned Transformer checkpoint (ignored in git)
@@ -173,6 +174,12 @@ python -m src.ablation
 
 ---
 
-## 📚 Technical Research Guide
-For an in-depth breakdown of quantum computing concepts (qubits, Hilbert spaces, angle embedding, entangling gates, barren plateaus, and why each architectural decision was made from our team's perspective), refer to:
-👉 **[docs/QML_EXPLAINED.md](docs/QML_EXPLAINED.md)**
+## 📚 Documentation & Research Guides
+
+We provide two comprehensive guides depending on your background and needs:
+
+1. 📖 **[The Comprehensive End-to-End Guide (docs/COMPREHENSIVE_GUIDE.md)](docs/COMPREHENSIVE_GUIDE.md)**  
+   *A 10-chapter beginner-to-expert handbook explaining the entire project from zero context—including quantum computing fundamentals (qubits, Bloch spheres, entanglement), how text becomes quantum states, the critical classical control experiment, barren plateau avoidance, and clinical ethics.*
+
+2. 🔬 **[Technical QML Deep Dive & Research Log (docs/QML_EXPLAINED.md)](docs/QML_EXPLAINED.md)**  
+   *An in-depth academic reference detailing mathematical formulations, unitary matrices, state vector physics, analytical gradient variance proofs, and full ablation metrics.*
